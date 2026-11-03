@@ -42,7 +42,6 @@ book:
         - user_guides/quarto_site/part2/05-references.qmd
 
   appendices:
-    - confluence/index.qmd
     - resources/index.qmd
     - known_limitations/index.qmd
     - contact/index.qmd
