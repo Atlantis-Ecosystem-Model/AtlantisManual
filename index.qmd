@@ -19,3 +19,5 @@ Fisheries, management, economics, and other industries.
 
 ![](user_guides/quarto_site/part1/media/image1.jpg){width=1.87in height=1.87in fig-align="center"}
 
+
+
