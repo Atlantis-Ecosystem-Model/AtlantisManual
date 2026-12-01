@@ -71,7 +71,7 @@ Gear selectivity, target species, fish escapement, incidental mortality, discard
 | [YYY_ShotLength]{style="color: orange;"} | Length of one fishing effort or shot (in hours) for each subfleet. This is used to calculate the final effort (in days per day) for each fishery. |
 | [YYY_MaxShotVol]{style="color: orange;"} | The volume of one fishing effort or shot (in tonnes). This is only used in the shot-by-shot fine scale calculations and not in the general economics sub-model. |
 | [YYY_minDownTime]{style="color: orange;"} | The proportion of the total time that each subfleet must stay in the port (for maintenance, etc.). This will decrease the maximum possible effort each subfleet can apply. |
-| [month_scalar]{style="color: orange;"} | Global parameter setting up the scalar in number of days per month that each subfleet can apply. It is used in calculating max_month_effort, see chapter 17. |
+| [month_scalar]{style="color: orange;"} | Global parameter setting up the scalar in number of days per month that each subfleet can apply. It is used in calculating max_month_effort. |
 | [BycatchCountDiscards]{style="color: orange;"} | This flag indicates whether the discard of bycatch species are used in calculations involving total catches (e.g. for calculating total catch per box vs profit or taxes, used in deciding where to target fishing effort). The inclusion of bycatch may be important if there are penalties or taxes for taking endangered species. |
 
 : General Economics and subfleet parameters. {#tbl-economics-subfleet-parameters tbl-colwidths=[25,75]}
