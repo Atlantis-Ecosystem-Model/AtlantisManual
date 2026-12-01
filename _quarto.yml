@@ -32,6 +32,7 @@ book:
         - user_guides/quarto_site/part1/15-final-overview-of-ecology-routines.qmd
         - user_guides/quarto_site/part1/16-references.qmd
         - user_guides/quarto_site/part1/17-appendix-1-tips-for-calibrating-biological-model-n.qmd
+        - user_guides/quarto_site/part1/18-appendix-2-legacy-compatibility-flags.qmd
     - part: "Part II - Fisheries, Management, and Economics"
       chapters:
         - user_guides/quarto_site/part2/index.qmd

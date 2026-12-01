@@ -1,0 +1,127 @@
+# Appendix 2: Legacy Compatibility ("Replicate Old") Flags {#sec-appendix-2}
+
+The Atlantis code base keeps changing. Most changes fix bugs or add options without affecting existing models, but some change model dynamics. That happens either because a long-standing bug had already been calibrated around, or because a rough first version of a process was replaced with a better one. In those cases a flag was sometimes added so that existing, calibrated models can reproduce their earlier results with the new code.
+
+This appendix collects those flags in one place, with what each one restores, where it is set, and when it was introduced. The general rules are:
+
+- **New models** should set every flag in @tbl-legacy-flags-summary to 0. The newer code is more consistent and easier to defend.
+- **Legacy models** should set a flag to 1 only to reproduce published or past runs, and should plan to move to 0 and recalibrate.
+- The flags reduce differences but do not guarantee identical output. When `flag_replicated_old` was first added, small differences between the old and new code remained (see @sec-legacy-flag-replicated-old).
+
+::: {.callout-warning}
+## The SETas example uses legacy settings
+
+The SETas example files distributed with the code (`VMPA_setas_run_fishing_F_Trunk.prm`, `VMPA_setas_biol_fishing_Trunk.prm` and `VMPA_setas_harvest_F_Trunk.prm`) set [flag_replicated_old]{style="color: orange;"}, [flag_replicated_old_PPmort]{style="color: orange;"}, [flag_old_embryo_init]{style="color: orange;"}, [flag_replicate_old_calendar]{style="color: orange;"}, [flag_olddiet]{style="color: orange;"} and [flag_useOldMFC]{style="color: orange;"} to 1. If you start a new model by copying the SETas parameter files, set these to 0.
+:::
+
+## Version numbering
+
+Before November 2024 Atlantis was kept in a CSIRO Subversion (SVN) repository, and changes were identified by SVN revision number (written here as r6348, for example). Since November 2024 the code has been on GitHub (`Atlantis-Ecosystem-Model/AtlantisTrunk`), with releases tagged 3.6720, 3.6721 and so on, and listed in the repository's `CHANGELOG.md`. The SVN history was not carried over to GitHub, so introduction dates for older flags come from the Atlantis wiki change log and blog posts. Where no revision was recorded, only the date is given.
+
+## Summary
+
+| **Parameter** | **File** | **Introduced** | **New models** | **Setting 1 restores** |
+|:--------------|:---------|:---------------|:--------------:|:-----------------------|
+| [flag_replicated_old]{style="color: orange;"} | *run.prm* | 26 June 2015 (revision not recorded); extended August 2018 and March 2025 (released in 3.6721) | 0 | Behaviour of the old `bec_dev` branch before it was merged into the trunk, plus several later changes (see @tbl-flag-replicated-old) |
+| [flag_replicated_old_PPmort]{style="color: orange;"} | *run.prm* | November 2023 (r6683–r6698) | 0 | Phytoplankton and dinoflagellate mortality zeroed, so only lysis applies |
+| [flag_replicate_old_calendar]{style="color: orange;"} | *run.prm* | September 2017 version (announced 26 November 2017; between r6219 and r6260) | 0 | The old once-a-year calendar alignment of spawning in the first model year |
+| [flag_old_embryo_init]{style="color: orange;"} | *run.prm* | September 2017 version (announced 26 November 2017; between r6219 and r6260) | 0 | Initial larvae in the water column set from a simple linear relationship with spawning stock rather than the stock–recruit relationship |
+| [flag_olddiet]{style="color: orange;"} | *biol.prm* | Not recorded (already present when the code moved to GitHub in November 2024) | 0 | The old mapping of diet (availability) parameters onto predators and prey |
+| [flag_useOldMFC]{style="color: orange;"} | *harvest.prm* | 5 March 2015 (r5066, ATL-483) | — | *Obsolete.* The current code (3.6723) no longer reads this parameter, so its value has no effect |
+
+: Legacy compatibility flags. {#tbl-legacy-flags-summary tbl-colwidths=[20,10,22,8,40]}
+
+## flag_replicated_old {#sec-legacy-flag-replicated-old}
+
+*File:* *run.prm*. *Introduced:* 26 June 2015 by Bec Gorton ("Replicating old results in the Trunk code", Atlantis wiki).
+
+This flag was added when the `bec_dev` development branch was merged into the trunk code. Users moving to the trunk saw quite different results, and the flag made the trunk results more like the `bec_dev` results. The code comments describe it as temporary ("we will remove this asap"), but it has since been reused for later changes that also affect dynamics. With the flag set to 0 (recommended), all of the newer behaviours in @tbl-flag-replicated-old apply.
+
+The 2015 wiki post listed six sources of difference between `bec_dev` and the trunk. Two of them are not controlled by this flag:
+
+- The pH correction bug (when a model had no pH values, `pHcorr` was applied as −1.2 to growth and clearance rates). It was fixed in the trunk, and no flag is needed.
+- Rewinding of temperature, salinity and pH forcing files. The trunk did not rewind these files, so the flags [temp_rewind]{style="color: orange;"} and [salt_rewind]{style="color: orange;"} were added to *force.prm* instead.
+
+| **Process** | **With flag_replicated_old = 0 (new)** | **With flag_replicated_old = 1 (old)** | **Added** |
+|:------------|:---------------------------------------|:---------------------------------------|:----------|
+| Temperature scaling of vertebrate rates | For species with [flagtempsensitive]{style="color: orange;"} on, clearance (`C`) and maximum growth (`mum`) are scaled by the temperature, salinity, pH and contaminant corrections | `C` and `mum` are not scaled; temperature sensitivity affects reproduction only (unless [flag_inheritance]{style="color: orange;"} is on) | 2015 |
+| Environmental dependence of recruit distribution | Species-level [flagtempsensitive]{style="color: orange;"} and [flagSaltSensitive]{style="color: orange;"} decide whether the distribution of recruits responds to the environment | Species-level sensitivity flags are ignored here | 2015 |
+| Stock proportions after movement | `init_stock_struct_prop` is renormalised after vertebrate movement | No renormalisation | 2015 |
+| Stock proportions of spawners | Spawning stock proportions are normalised to sum to 1 | No normalisation | 2015 |
+| Salinity effects on recruitment | Recruits are scaled by the salinity correction and set to zero outside [min_spawn_salt]{style="color: orange;"}–[max_spawn_salt]{style="color: orange;"} | Salinity is only used to choose the boxes where recruitment can occur; the number of recruits is not scaled | 2015 |
+| Size distribution within invertebrate cohorts | Low-density size classes are given a floor of (maximum class proportion / recruit range) | No floor applied | 2015 |
+| Partitioning of fish eaten (hard feeding window) | [UseHardFeedingWindow]{style="color: orange;"} and the size scalar are applied consistently when fish are found as prey and when the amount eaten is split among prey groups | Replicates the `bec_dev` bug: the size scalar is used when finding available fish but not when partitioning what was eaten. Only matters when [UseHardFeedingWindow]{style="color: orange;"} = 0 | 2015 |
+| Predation on caught fish | Catch eaten by scavenging predators is also removed from the spatial catch array | Only the temporary caught amount is reduced | 2015 |
+| Migration departure and return (slow migration) | Updated equations for the proportion leaving and returning each timestep when [k_migslow]{style="color: orange;"} = 1 | Original equations | 2015 |
+| Growth during annual migrations | Growth while outside the model domain is applied directly | Growth is divided by the reserve-to-structural ratio `X_RS` | 2015 |
+| Vertebrate growth allocation test | Whether growth is positive is tested on the growth term (`VGrowth`) | Tested on the fraction allocated to reserves (`FRC_V`) | 2015 |
+| Vertical mixing within a box | Exchanges that stay in the same box use the box's [vertmix]{style="color: orange;"} scalar | [horizmix]{style="color: orange;"} is used for all exchanges | August 2018 |
+| Linear recruitment ([flagrecruit]{style="color: orange;"} 11 and 12) | The horizontal distribution of recruits is constrained (normalised), so these groups do not get environmental amplification of recruits even when [norm_larval_distrib]{style="color: orange;"} = 0 | Environmental amplification applies to all species | 26 March 2025 (commit fd671aa; released in 3.6721, 12 January 2026) |
+
+: Behaviours controlled by flag_replicated_old. {#tbl-flag-replicated-old tbl-colwidths=[20,32,32,16]}
+
+::: {.callout-note}
+The vertical mixing change was announced on 28 August 2018 ("Transport exchanges updated"). That announcement said that to avoid the change you should set [vertmix]{style="color: orange;"} equal to [horizmix]{style="color: orange;"} in the *.bgm* file. In the current code, setting [flag_replicated_old]{style="color: orange;"} to 1 also restores the old behaviour.
+:::
+
+## flag_replicated_old_PPmort {#sec-legacy-flag-ppmort}
+
+*File:* *run.prm*. *Introduced:* November 2023. The SETas example *run.prm* was updated to include it in r6683 (9 November 2023), and it was listed as a new parameter in the r6698 release notes (28 November 2023).
+
+Very early code versions had no explicit plankton mortality, and that assumption persisted into newer models as a probable bug. Setting this flag to 1 zeroes phytoplankton and dinoflagellate mortality each timestep, so only lysis applies. With 0, the mortality parameters are applied as written and contaminants are transferred appropriately.
+
+To move a legacy model to 0 while keeping it as close as possible to its old behaviour, keep the lysis values as they are and set the linear mortality ([mL]{style="color: orange;"}) values to zero. When this flag was released, a test with the Puget Sound model found no difference in output between 0 and 1.
+
+## flag_replicate_old_calendar {#sec-legacy-flag-calendar}
+
+*File:* *run.prm*. *Introduced:* September 2017 version, announced 26 November 2017 by Beth Fulton ("Update to the way time is handled in Atlantis").
+
+Until the September 2017 version, Atlantis worked out each coming year's calendar (when each group ages, spawns, settles and so on) at midnight on 31 December of each simulated year. To allow several spawnings in a year, the calendar for the whole run is now worked out before the model starts, as a single queue. The same change also updated how the environment affects the distribution of recruits.
+
+This flag lets legacy models reproduce the old calendar alignment and the old influence of the environment on recruit distribution. In the code, setting it to 1 shifts the first-year spawning start day by the days lost to the old calendar alignment, for groups that spawn less than twice a year. All new models should set it to 0.
+
+## flag_old_embryo_init {#sec-legacy-flag-embryo}
+
+*File:* *run.prm*. *Introduced:* September 2017 version, announced 26 November 2017 together with [flag_replicate_old_calendar]{style="color: orange;"}.
+
+At the start of a run, some larvae are already in the water column: those spawned in the year before the run begins. In the past their number came from a simple linear relationship with spawning stock: the fixed recruits-per-stock value `KDENR`, scaled by the production scalar. That caused discontinuities between the first year and later years. The number is now calculated with the species' stock–recruit relationship, as in all later years.
+
+Set this flag to 1 only for legacy models reproducing past runs. All new models should use 0.
+
+## flag_olddiet {#sec-legacy-flag-olddiet}
+
+*File:* *biol.prm*. *Introduced:* not recorded. The flag was already in the code when it moved to GitHub in November 2024, and no announcement has been found in the wiki change log.
+
+Setting this flag to 1 reproduces the old way of mapping diet (availability) parameters onto predator and prey stages. The code comment says it is "best not to, but just in case". With 1:
+
+- Availability of vertebrate prey uses the juvenile availability values for all predator stages (a side effect of the remapping done at set-up), rather than stage-specific values.
+- Prey is counted as available if it falls within *any* predator's feeding window, rather than testing the specific predator's size window.
+- Availability is not capped at 1.
+- Catch eaten by scavenging predators is not weighted by the predator's availability for that prey.
+- Age-class-specific diet values (see [flag_fine_ontogenetic_diets]{style="color: orange;"}) are only copied into the availability array where the main diet matrix value is zero.
+
+New models should use 0.
+
+## flag_useOldMFC (obsolete) {#sec-legacy-flag-useoldmfc}
+
+*File:* *harvest.prm*. *Introduced:* 5 March 2015, r5066 (ATL-483), by Bec Gorton ("Changes to the MFC code – flag_useOldMFC").
+
+This flag was added when bugs in the MFC fishing mortality code were fixed for the Gulf of Maine model, whose migration set-up had caused fishing mortality to be over-recorded so that fishing was effectively never happening. Setting it to 1 kept the old MFC code. The parameter still appears in the SETas example *harvest.prm*, but the current code (3.6723) no longer reads it, so its value has no effect.
+
+## Related settings
+
+A few other parameters have one setting that reproduces older behaviour. They are not legacy flags as such, since both settings are valid model choices, but they matter when reproducing old runs.
+
+| **Parameter** | **File** | **Introduced** | **Notes** |
+|:--------------|:---------|:---------------|:----------|
+| [flag_sanity_check]{style="color: orange;"} | *run.prm* | 10 August 2018 (r6348) | Set to 1 to stop recruitment cascades (recruits from one spawning event also contributing to the next) when the gestation or recruitment period is about as long as the time between spawning events. Set to 0 to reproduce code versions before r6348. Recommended: 1. |
+| [OrigEconCalc]{style="color: orange;"} | *economics.prm* | Listed among new parameters on 7 June 2010 ("Extra parameters") | 1 = the original economic driver calculation, which is CPUE-based for each species with trip cost shared among target species. 0 = total expected value of the catch minus the total trip cost. |
+| [flag_shrinkfat]{style="color: orange;"} | *biol.prm* | Not recorded | 1 lets fish lose reserve (fat) weight when growth is negative. With 0, the fraction allocated to reserves is clamped at zero, as in the old code. |
+
+: Other settings that affect reproduction of older runs. {#tbl-legacy-related tbl-colwidths=[20,12,20,48]}
+
+## Sources
+
+- Atlantis wiki posts: "Replicating old results in the Trunk code" (2015-06-26); "Changes to the MFC code – flag_useOldMFC" (2015-03-05); "Update to the way time is handled in Atlantis" (2017-11-26); "Transport exchanges updated" (2018-08-28); "Extra parameters" (2010-06-07); and the wiki change log (<https://atlantis-ecosystem-model.github.io/atlantis-wiki/posts/>).
+- AtlantisTrunk `CHANGELOG.md` (release 3.6721) and commit fd671aa.
+- AtlantisTrunk source code (release 3.6723): parameter descriptions in `atlantis/ConvertAtlantis/atRunXML.c` and `atBioltoXML.c`, and flag usage in `atlantis/atecology/` and `atlantis/atphysics/attransport.c`.

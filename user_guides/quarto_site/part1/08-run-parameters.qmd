@@ -88,6 +88,8 @@ The *run.prm* provides all the key information required to control the model run
 
 ### Other parameters
 
+The legacy compatibility flags below ([flag_replicated_old]{style="color: orange;"}, [flag_replicated_old_PPmort]{style="color: orange;"}, [flag_replicate_old_calendar]{style="color: orange;"} and [flag_old_embryo_init]{style="color: orange;"}) are described in more detail, with the dates they were introduced, in @sec-appendix-2.
+
 | **Parameter** | **Meaning** |
 |:--------------|:------------|
 | [mirror_invalid]{style="color: orange;"} | If this flag is set to 1 and the hydrodynamics model attempts to send water from one cell into an invalid cell (e.g. a layer in a box that does not exist) the water flow will instead be sent into the layer closest to the intended destination layer. This option was needed because historically some hydrodynamic models tried to send water into layers below what Atlantis was modelling, so water had to be redirected to the extant bottom layer instead. Set this flag to 0 if your hydrodynamic forcing is working well or you want Atlantis to quit with a warning that something is wrong with the hydrodynamic forcing files. |
