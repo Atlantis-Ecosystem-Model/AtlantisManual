@@ -5,6 +5,8 @@ project:
 book:
   title: "Atlantis User Guide"
   search: true
+  repo-url: https://github.com/Atlantis-Ecosystem-Model/AtlantisManual
+  repo-actions: [issue]
   sidebar:
     style: "docked"
     background: light
@@ -42,8 +44,8 @@ book:
         - user_guides/quarto_site/part2/05-references.qmd
 
   appendices:
-    - confluence/index.qmd
     - resources/index.qmd
+    - known_limitations/index.qmd
     - contact/index.qmd
 
 crossref:
@@ -53,6 +55,8 @@ format:
   html:
     theme: cosmo
     css: styles.css
+    grid: 
+      sidebar-width: 280px
     toc: true
     toc-depth: 4
     number-sections: true
