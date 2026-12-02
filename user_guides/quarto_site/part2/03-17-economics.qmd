@@ -348,15 +348,15 @@ The temporal effort plan is made based on the information of the historical temp
 
 The historical harvest and CPUE information gives expected profit per species for each month of the year. This simulates the situation where fishers concentrate their effort in locations that are known to yield high CPUE at different seasons and also target species that have the highest prices, when accounting for any expected monthly price fluctuations.
 
-There are two ways to calculate the expected profit for each month, determined by the [OrigEconCalc]{style="color: orange;"} parameter. If [OrigEconCalc]{style="color: orange;"} = 1 then expected profit *Pft~e~* for each species CX caught by subfleet J in the fishery Y in month *m* is calculated as
+There are two ways to calculate the expected profit for each month, determined by the [OrigEconCalc]{style="color: orange;"} parameter. If [OrigEconCalc]{style="color: orange;"} = 0 then expected profit *Pft~e~* for each species CX caught by subfleet J in the fishery Y in month *m* is calculated as
 
 $$Pft_{e,CX,Y,J,m} = {Prc}_{CX,Y,m} \cdot H_{e,CX,J.Y,m} - {Eff}_{h,J,Y,m} \cdot Cost_{Eff,J,Y,m}$$
 
 where *Prc~CX,Y,m~* is the historical price for that species in month m got by subfleets in a fishery Y (prices can be fisheries specific!); *H~e,CX,J,Y,m~* is the expected harvest of species CX in month m (based on historical records); *Eff~h,J,Y,m~* is the historical effort by the subfleet in that month; and *Cost~Eff,J,Y,m~* is the fishing cost per unit effort in that month ($/day) of the previous year. The fishing cost per unit effort is calculated as total cost minus fixed and capital costs (e.g. minus the first term in the equation given in @sec-fishing-costs), divided by effort in that month.
 
-Alternatively, if [OrigEconCalc]{style="color: orange;"} = 0, the expected profit calculation takes into account the proportional contribution of each species to the total profit and is also based on the historical CPUE rather than harvest information only. In this case the expected profit *R~e~* for each species CX caught by subfleet J in the fishery Y in month *m* is calculated as
+Alternatively, if [OrigEconCalc]{style="color: orange;"} = 1 (the original calculation), the expected profit calculation takes into account the proportional contribution of each species to the total profit and is also based on the historical CPUE rather than harvest information only. In this case the expected profit *Pft~e~* for each species CX caught by subfleet J in the fishery Y in month *m* is calculated as
 
-$$Pft_{e,CX,Y,J,m =}{Prc}_{CX,Y,m} \cdot \frac{H_{e,CX,J.Y,m}}{{Eff}_{h,J.Y,m}} - \gamma_{CX,J,Y,m} \cdot Cost_{Eff,J,Y,m}$$
+$$Pft_{e,CX,Y,J,m} = {Prc}_{CX,Y,m} \cdot \frac{H_{e,CX,J.Y,m}}{{Eff}_{h,J.Y,m}} - \gamma_{CX,J,Y,m} \cdot Cost_{Eff,J,Y,m}$$
 
 Here *Prc~CX,Y,m~* is multiplied by the harvest to effort ratio (so effectively the annual plan is based on CPUE information); and *ϒ~CX,J,Y,m~* is the proportional contribution of species CX to the total catch in that month.
 
@@ -455,7 +455,7 @@ Once the effort has been allocated to each box of the model domain, the effort f
 | [JanYYYEffort_sub1]{style="color: orange;"}, [FebYYYEffort_sub1]{style="color: orange;"}, ... | Historical average fishing effort (in effort days per box per month) — given for each subfleet of each fishery. This represents a part of the subfleet's "black books". |
 | [JanCatchXXX_sub1]{style="color: orange;"}, [FebCatchXXX_sub1]{style="color: orange;"}, ... | Historical average catch per species (kg of catch per box per month) — given for each subfleet of each fishery. This represents a part of the subfleet's "black books". |
 | [JanYYYCPUE_sub1]{style="color: orange;"}, [FebYYYCPUE_sub1]{style="color: orange;"}, ... | Historical average CPUE (kg of catch per one day of effort per box per month) — given for each subfleet of each fishery. This represents a part of the subfleet's "black books". |
-| [OrigEconCalc]{style="color: orange;"} | If set to 1 then the expected yearly profit is calculated as earnings minus costs. If set to 0, then profit calculation takes into account CPUE data and proportional contribution of each fish in the catch (see @sec-annual-fishing-plan). |
+| [OrigEconCalc]{style="color: orange;"} | If set to 0 then the expected yearly profit is calculated as earnings minus costs. If set to 1 (the original calculation), then profit calculation takes into account CPUE data and proportional contribution of each fish in the catch (see @sec-annual-fishing-plan). |
 | [TemporalBycatchAvoid]{style="color: orange;"} | If set to 1, effort planning will take into account monthly historical bycatch and avoid months when bycatch is highest. |
 | [SpatialBycatchAvoid]{style="color: orange;"} | If set to 1, effort planning will take into account spatial historical bycatch and avoid boxes where bycatch is highest. |
 | [YYY_flexweight]{style="color: orange;"} | Parameter setting behavioural flexibility of a subfleet (scalar from 0 to 1). See callout in @sec-final-effort-allocation for an explanation of how this parameter is used in three different calculations. |
